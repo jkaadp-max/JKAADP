@@ -12,8 +12,8 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "1.2"
-        buildConfigField("String", "SUPABASE_URL", "\" ${providers.gradleProperty("SUPABASE_URL").orElse("").get()} \"")
-        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\" ${providers.gradleProperty("SUPABASE_PUBLISHABLE_KEY").orElse("").get()} \"")
+        buildConfigField("String", "SUPABASE_URL", "\"\${providers.gradleProperty("SUPABASE_URL").orElse("").get()}\"")
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"\${providers.gradleProperty("SUPABASE_PUBLISHABLE_KEY").orElse("").get()}\"")
     }
     buildFeatures {
         compose = true
