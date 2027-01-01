@@ -30,16 +30,17 @@ class MainActivity : ComponentActivity() {
 
 @Composable fun JkaadpApp() {
  var page by remember { mutableStateOf("Home") }
- val pages = listOf("Home", "About", "Updates", "Organisation", "Contact")
+ val pages = listOf("Home", "About", "Updates", "Organisation", "Registration", "Contact")
  BackHandler(enabled = page != "Home") { page = "Home" }
  MaterialTheme(colorScheme = lightColorScheme(primary=Forest, secondary=Gold, background=Cream, surface=Color.White, onPrimary=Color.White, onBackground=Ink)) {
   Scaffold(containerColor=Cream, bottomBar={ NavigationBar(containerColor=Color.White) {
-   pages.forEach { item -> NavigationBarItem(selected=page==item, onClick={page=item}, icon={Text(when(item){"Home"->"⌂";"About"->"ⓘ";"Updates"->"▤";"Organisation"->"♧";else->"✉"},fontSize=19.sp)}, label={Text(item,fontSize=10.sp)}, colors=NavigationBarItemDefaults.colors(selectedIconColor=Forest,selectedTextColor=Forest,indicatorColor=Cream)) }
+   pages.forEach { item -> NavigationBarItem(selected=page==item, onClick={page=item}, icon={Text(when(item){"Home"->"⌂";"About"->"ⓘ";"Updates"->"▤";"Organisation"->"♧";"Registration"->"▣";else->"✉"},fontSize=19.sp)}, label={Text(item,fontSize=10.sp)}, colors=NavigationBarItemDefaults.colors(selectedIconColor=Forest,selectedTextColor=Forest,indicatorColor=Cream)) }
   }}) { pad -> when(page) {
    "Home" -> HomeScreen(pad) { page=it }
    "About" -> InfoScreen(pad,"About JKAADP","Jammu Kashmir All Alliance Democratic Party","This section is for verified background, registration details and public contact information. Add approved official text before publishing.")
    "Updates" -> InfoScreen(pad,"News & Updates","Public announcements","No announcements have been added yet. Verified updates can be published here with a date and source.")
    "Organisation" -> InfoScreen(pad,"Organisation","Public directory","Official office-bearer names, roles and office contact details can be listed here once verified and approved for publication.")
+   "Registration" -> RegistrationScreen(pad)
    else -> ContactForm(pad)
   }}
  }
@@ -60,7 +61,7 @@ class MainActivity : ComponentActivity() {
    Text("Welcome",color=Forest,fontSize=22.sp,fontWeight=FontWeight.Bold)
    Text("Explore party information, public notices and organisation details.",color=Ink.copy(alpha=.75f),fontSize=14.sp)
    Spacer(Modifier.height(18.dp)); Text("EXPLORE",color=ForestLight,fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp); Spacer(Modifier.height(10.dp))
-   listOf(Triple("About JKAADP","Background and verified party information","About"),Triple("News & Updates","Public announcements and notices","Updates"),Triple("Organisation","Official public directory","Organisation"),Triple("Contact","Official ways to get in touch","Contact")).forEach { (title,sub,target) ->
+   listOf(Triple("About JKAADP","Background and verified party information","About"),Triple("News & Updates","Public announcements and notices","Updates"),Triple("Organisation","Official public directory","Organisation"),Triple("Party Registration","Certificate and official registration details","Registration"),Triple("Contact","Official ways to get in touch","Contact")).forEach { (title,sub,target) ->
     Card(Modifier.fillMaxWidth().padding(bottom=11.dp).clickable { onNavigate(target) },colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp),elevation=CardDefaults.cardElevation(1.dp)) {
      Row(Modifier.fillMaxWidth().padding(17.dp),verticalAlignment=Alignment.CenterVertically) {
       Box(Modifier.size(42.dp).background(Cream,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(when(target){"About"->"ⓘ";"Updates"->"▤";"Organisation"->"♧";else->"✉"},color=Forest,fontSize=21.sp)}
@@ -78,6 +79,52 @@ class MainActivity : ComponentActivity() {
  LazyColumn(Modifier.fillMaxSize().padding(padding)){item{Header()};item{Column(Modifier.padding(20.dp)){Text(title.uppercase(),color=ForestLight,fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp);Spacer(Modifier.height(12.dp));Text(heading,color=Forest,fontSize=24.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(12.dp));Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp)){Text(body,Modifier.padding(18.dp),color=Ink,fontSize=15.sp,lineHeight=23.sp)};Spacer(Modifier.height(16.dp));Text("Content awaiting verified official details.",color=ForestLight,fontSize=12.sp)}}}
 }
 
+
+
+@Composable fun RegistrationScreen(padding: PaddingValues) {
+ LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+  item { Header() }
+  item { Column(Modifier.padding(20.dp)) {
+   Text("OFFICIAL RECORDS",color=ForestLight,fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
+   Spacer(Modifier.height(8.dp))
+   Text("Party Registration",color=Forest,fontSize=25.sp,fontWeight=FontWeight.Bold)
+   Spacer(Modifier.height(8.dp))
+   Text("Official registration information and certificate for public reference.",color=Ink,fontSize=14.sp,lineHeight=21.sp)
+   Spacer(Modifier.height(16.dp))
+   Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp)) {
+    Column(Modifier.padding(18.dp)) {
+     Text("REGISTRATION DETAILS",color=Forest,fontSize=13.sp,fontWeight=FontWeight.Bold)
+     Spacer(Modifier.height(12.dp))
+     RegistrationRow("Organisation name","Jammu Kashmir All Alliance Democratic Party")
+     RegistrationRow("Registration authority","To be added from official certificate")
+     RegistrationRow("Registration number","Not yet provided")
+     RegistrationRow("Registration date","Not yet provided")
+     RegistrationRow("Current status","Awaiting verified official details")
+    }
+   }
+   Spacer(Modifier.height(14.dp))
+   Card(colors=CardDefaults.cardColors(containerColor=Forest),shape=RoundedCornerShape(16.dp)) {
+    Column(Modifier.padding(18.dp)) {
+     Text("REGISTRATION CERTIFICATE",color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+     Spacer(Modifier.height(8.dp))
+     Text("No certificate has been added yet.",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+     Spacer(Modifier.height(6.dp))
+     Text("The official certificate image or PDF can be displayed here after it is verified and approved for public display.",color=Color.White.copy(alpha=.85f),fontSize=13.sp,lineHeight=19.sp)
+    }
+   }
+   Spacer(Modifier.height(12.dp))
+   Text("This page does not claim that the party is registered. Confirm all details against official records before publication.",color=ForestLight,fontSize=12.sp,lineHeight=18.sp)
+  }}
+ }
+}
+@Composable fun RegistrationRow(label:String,value:String) {
+ Column(Modifier.fillMaxWidth().padding(vertical=7.dp)) {
+  Text(label,color=ForestLight,fontSize=11.sp,fontWeight=FontWeight.Bold)
+  Spacer(Modifier.height(3.dp))
+  Text(value,color=Ink,fontSize=14.sp)
+ }
+ Divider(color=Cream)
+}
 
 @Composable fun ContactForm(padding: PaddingValues) {
  var name by remember { mutableStateOf("") }
