@@ -1,6 +1,9 @@
 package org.jkaadp.app
 
 import android.os.Bundle
+import org.json.JSONArray
+import java.net.HttpURLConnection
+import java.net.URL
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
@@ -67,7 +70,7 @@ fun JkaadpApp() {
                 "Home" -> HomeScreen(padding) { page = it }
                 "About" -> ContentScreen(padding, "About JKAADP", "Organisation overview", "This app provides informational material about Jammu Kashmir All Alliance Democratic Party. Add an approved history, official documents and verified details before publication.")
                 "Principles" -> ContentScreen(padding, "Principles", "Published documents", "This section is reserved for the organisation's approved public principles and policy documents. No policy statements have been added yet.")
-                "Updates" -> ContentScreen(padding, "News & Updates", "Public announcements", "No announcements have been added yet. Published updates should include a date and a verifiable official source.")
+                "Updates" -> SupabaseUpdatesScreen(padding)
                 "Organisation" -> ContentScreen(padding, "Organisation", "Public directory", "Official office names, roles and public contact channels can be listed here after they are verified and approved for publication.")
                 "Registration" -> ContentScreen(padding, "Registration information", "Official records", "Registration authority, number, date and certificate are not yet provided. This app does not claim a registration status; verify all details against official records.")
                 else -> ContactScreen(padding)
@@ -194,6 +197,104 @@ private fun ContactScreen(padding: PaddingValues) {
                         if (email.isNotBlank()) Text(email, color = Ink, fontSize = 12.sp)
                         Text(enquiry, color = Ink, fontSize = 13.sp)
                         Text("Nothing has been sent. Online submission requires a secure approved service and privacy notice.", color = Leaf, fontSize = 11.sp, lineHeight = 16.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+private data class PublicAnnouncement(val title: String, val body: String, val date: String)
+
+@Composable
+private fun SupabaseUpdatesScreen(padding: PaddingValues) {
+    var announcements by remember { mutableStateOf<List<PublicAnnouncement>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        Thread {
+            try {
+                val projectUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
+                val publicKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+                if (projectUrl.isBlank() || publicKey.isBlank()) {
+                    error = "Cloud database is not configured yet. Add your Supabase project URL and publishable key in the build settings."
+                    loading = false
+                    return@Thread
+                }
+                val connection = (URL("$projectUrl/rest/v1/announcements?select=title,body,published_at&is_published=eq.true&order=published_at.desc")
+                    .openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 15000
+                    readTimeout = 15000
+                    setRequestProperty("apikey", publicKey)
+                    setRequestProperty("Authorization", "Bearer $publicKey")
+                    setRequestProperty("Accept", "application/json")
+                }
+                try {
+                    val status = connection.responseCode
+                    if (status !in 200..299) throw IllegalStateException("Cloud request failed (HTTP $status). Check the Supabase setup.")
+                    val response = connection.inputStream.bufferedReader().use { it.readText() }
+                    val array = JSONArray(response)
+                    val results = (0 until array.length()).map { index ->
+                        val item = array.getJSONObject(index)
+                        PublicAnnouncement(
+                            title = item.optString("title"),
+                            body = item.optString("body"),
+                            date = item.optString("published_at").take(10)
+                        )
+                    }
+                    announcements = results
+                    error = null
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (e: Exception) {
+                error = e.message ?: "Could not load public updates."
+            } finally {
+                loading = false
+            }
+        }.start()
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize().padding(padding),
+        contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Column(Modifier.fillMaxWidth().background(Forest, RoundedCornerShape(21.dp)).padding(21.dp)) {
+                Text("JKAADP", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text("News & Updates", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text("Live public announcements from the cloud", color = Color(0xFFE5EAE4), fontSize = 12.sp)
+            }
+        }
+        if (loading) {
+            item { CircularProgressIndicator(color = Forest) }
+        } else if (error != null) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Cloud connection not ready", color = Forest, fontWeight = FontWeight.Bold)
+                        Text(error!!, color = Ink, fontSize = 13.sp, lineHeight = 19.sp)
+                    }
+                }
+            }
+        } else if (announcements.isEmpty()) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Text("No public announcements have been published yet.", Modifier.padding(18.dp), color = Ink)
+                }
+            }
+        } else {
+            items(announcements.size) { index ->
+                val item = announcements[index]
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(17.dp)) {
+                    Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(item.title, color = Forest, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text(item.date, color = Leaf, fontSize = 11.sp)
+                        Text(item.body, color = Ink, fontSize = 13.sp, lineHeight = 19.sp)
                     }
                 }
             }
