@@ -6,8 +6,8 @@ plugins {
 android {
     namespace = "org.jkaadp.app"
     compileSdk = 35
-    defaultConfig { applicationId = "org.jkaadp.app"; minSdk = 23; targetSdk = 35; versionCode = 1; versionName = "1.0" }
-    buildFeatures { compose = true }
+    defaultConfig { applicationId = "org.jkaadp.app"; minSdk = 23; targetSdk = 35; versionCode = 1; versionName = "1.1" }\n    buildConfigField("String", "SUPABASE_URL", "\\\"${providers.gradleProperty("SUPABASE_URL").orElse("").get()}\\\"")\n    buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\\\"${providers.gradleProperty("SUPABASE_PUBLISHABLE_KEY").orElse("").get()}\\\"")
+    buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
@@ -18,5 +18,5 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    debugImplementation("androidx.compose.ui:ui-tooling")\n    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }
